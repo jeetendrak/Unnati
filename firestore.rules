@@ -1,0 +1,271 @@
+rules_version = '2';
+
+// UNNATI (उन्नति) — Hardened Multi-Tenant Firestore Security Rules
+// Project: unnati-qr-007
+// Follows deny-by-default, merchantId isolation, PII protection, and server-only payment/subscription updates.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Default Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Global Hardened Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isAdmin() {
+      return isEmailVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isMerchantOwner(merchantId) {
+      return isEmailVerified()
+        && isValidId(merchantId)
+        && get(/databases/$(database)/documents/merchants/$(merchantId)).data.ownerUserId == request.auth.uid;
+    }
+
+    function memberDoc(merchantId) {
+      return get(/databases/$(database)/documents/merchantMembers/$(merchantId + '_' + request.auth.uid)).data;
+    }
+
+    function isMerchantMember(merchantId) {
+      return isEmailVerified()
+        && isValidId(merchantId)
+        && exists(/databases/$(database)/documents/merchantMembers/$(merchantId + '_' + request.auth.uid))
+        && memberDoc(merchantId).status == 'active';
+    }
+
+    function isMerchantManagerOrOwner(merchantId) {
+      return isMerchantOwner(merchantId)
+        || (isMerchantMember(merchantId) && memberDoc(merchantId).role in ['merchant_owner', 'merchant_manager']);
+    }
+
+    // 3. Entity Validation Blueprints (called on both create and update)
+    function isValidMerchant(data) {
+      return data.keys().hasAll(['id', 'ownerUserId', 'businessName', 'category', 'status'])
+        && data.ownerUserId is string && data.ownerUserId.size() <= 128
+        && data.businessName is string && data.businessName.size() >= 2 && data.businessName.size() <= 140
+        && data.category is string && data.category.size() <= 80
+        && data.status in ['pending_verification', 'active', 'suspended', 'disabled', 'archived'];
+    }
+
+    function isValidShop(data) {
+      return data.keys().hasAll(['id', 'merchantId', 'name', 'status'])
+        && isValidId(data.merchantId)
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && data.status in ['active', 'inactive', 'archived'];
+    }
+
+    function isValidQrCode(data) {
+      return data.keys().hasAll(['id', 'slug', 'merchantId', 'shopId', 'name', 'purpose', 'status'])
+        && isValidId(data.merchantId)
+        && isValidId(data.shopId)
+        && data.slug is string && data.slug.size() >= 3 && data.slug.size() <= 64 && data.slug.matches('^[a-z0-9\\-]+$')
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && data.purpose in ['google_review', 'instagram', 'whatsapp', 'website', 'google_maps', 'upi', 'smart_qr', 'wifi', 'lead_capture', 'coupon', 'loyalty']
+        && data.status in ['draft', 'active', 'paused', 'archived'];
+    }
+
+    function isValidLead(data) {
+      return data.keys().hasAll(['id', 'merchantId', 'name', 'phone', 'consentGiven', 'status'])
+        && isValidId(data.merchantId)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 24
+        && data.consentGiven == true
+        && data.status in ['new', 'contacted', 'qualified', 'converted', 'lost'];
+    }
+
+    function isValidCoupon(data) {
+      return data.keys().hasAll(['id', 'merchantId', 'title', 'code', 'discountType', 'active'])
+        && isValidId(data.merchantId)
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 140
+        && data.code is string && data.code.size() >= 2 && data.code.size() <= 40 && data.code.matches('^[A-Z0-9\\-_]+$')
+        && data.active is bool;
+    }
+
+    // 4. Admins (read own status; never client-writable)
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && isSignedIn() && request.auth.uid == userId;
+      allow list, create, update, delete: if false;
+    }
+
+    // 5. Users (PII isolated to owner or Super Admin; prevent self-role escalation)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isSignedIn() && request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId) && isEmailVerified() && request.auth.uid == userId
+        && incoming().role in ['customer', 'merchant_owner']
+        && incoming().keys().hasAll(['uid', 'displayName', 'role', 'status'])
+        && incoming().uid == request.auth.uid;
+      allow update: if isValidId(userId) && (
+        isAdmin() || (
+          isEmailVerified() && request.auth.uid == userId
+          && incoming().role == existing().role
+          && incoming().status == existing().status
+          && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'phone', 'updatedAt'])
+        )
+      );
+      allow delete: if false;
+    }
+
+    // 6. Merchants (scoped strictly to owner/member/admin)
+    match /merchants/{merchantId} {
+      allow get: if isValidId(merchantId) && (isMerchantMember(merchantId) || isMerchantOwner(merchantId) || isAdmin());
+      allow list: if isAdmin() || (isEmailVerified() && resource.data.ownerUserId == request.auth.uid);
+      allow create: if isValidId(merchantId) && isEmailVerified()
+        && isValidMerchant(incoming())
+        && incoming().ownerUserId == request.auth.uid
+        && incoming().status == 'pending_verification'
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(merchantId) && isValidMerchant(incoming()) && (
+        isAdmin() || (
+          isMerchantOwner(merchantId)
+          && incoming().ownerUserId == existing().ownerUserId
+          && incoming().status == existing().status
+          && incoming().verified == existing().verified
+          && incoming().subscriptionId == existing().subscriptionId
+          && incoming().diff(existing()).affectedKeys().hasOnly(['businessName', 'category', 'tagline', 'description', 'primaryColor', 'secondaryColor', 'logoUrl', 'contact', 'socials', 'updatedAt'])
+        )
+      );
+      allow delete: if false;
+    }
+
+    // 7. Shops
+    match /shops/{shopId} {
+      allow get: if isValidId(shopId) && (isMerchantMember(existing().merchantId) || isMerchantOwner(existing().merchantId) || isAdmin());
+      allow list: if isAdmin() || (isEmailVerified() && isMerchantMember(resource.data.merchantId));
+      allow create: if isValidId(shopId) && isValidShop(incoming()) && isMerchantManagerOrOwner(incoming().merchantId);
+      allow update: if isValidId(shopId) && isValidShop(incoming())
+        && incoming().merchantId == existing().merchantId
+        && (isMerchantManagerOrOwner(existing().merchantId) || isAdmin());
+      allow delete: if false;
+    }
+
+    // 8. Merchant Team Members
+    match /merchantMembers/{memberId} {
+      allow get: if isValidId(memberId) && (isMerchantMember(existing().merchantId) || isMerchantOwner(existing().merchantId) || isAdmin());
+      allow list: if isAdmin() || (isEmailVerified() && resource.data.userId == request.auth.uid);
+      allow create, update: if isValidId(memberId) && (
+        isAdmin() || (
+          isMerchantOwner(incoming().merchantId)
+          && incoming().role in ['merchant_manager', 'merchant_staff']
+        )
+      );
+      allow delete: if isValidId(memberId) && (isAdmin() || isMerchantOwner(existing().merchantId));
+    }
+
+    // 9. QR Codes (private merchant configuration)
+    match /qrCodes/{qrId} {
+      allow get: if isValidId(qrId) && (isMerchantMember(existing().merchantId) || isMerchantOwner(existing().merchantId) || isAdmin());
+      allow list: if isAdmin() || (isEmailVerified() && isMerchantMember(resource.data.merchantId));
+      allow create: if isValidId(qrId) && isValidQrCode(incoming())
+        && exists(/databases/$(database)/documents/merchants/$(incoming().merchantId))
+        && isMerchantManagerOrOwner(incoming().merchantId);
+      allow update: if isValidId(qrId) && isValidQrCode(incoming())
+        && incoming().merchantId == existing().merchantId
+        && incoming().slug == existing().slug
+        && (isMerchantManagerOrOwner(existing().merchantId) || isAdmin());
+      allow delete: if false;
+    }
+
+    // 10. Public QR Projection (only intentionally public branding & destination metadata)
+    match /qrPublic/{slug} {
+      allow get: if isValidId(slug);
+      allow list: if false;
+      allow create, update, delete: if false; // Server / Cloud Function projection only
+    }
+
+    // 11. QR Templates (public read active; Super Admin write)
+    match /qrTemplates/{templateId} {
+      allow get, list: if resource.data.active == true || isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // 12. Leads (merchant scoped read; public create only via server endpoint)
+    match /leads/{leadId} {
+      allow get: if isValidId(leadId) && (isMerchantMember(existing().merchantId) || isMerchantOwner(existing().merchantId) || isAdmin());
+      allow list: if isAdmin() || (isEmailVerified() && isMerchantMember(resource.data.merchantId));
+      allow create: if false; // Enforced through backend rate-limited endpoint with consent logging
+      allow update: if isValidId(leadId) && isValidLead(incoming())
+        && incoming().merchantId == existing().merchantId
+        && incoming().consentGiven == existing().consentGiven
+        && (isMerchantMember(existing().merchantId) || isMerchantOwner(existing().merchantId) || isAdmin())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'notes', 'assignedStaffId', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // 13. Coupons & Offers
+    match /coupons/{couponId} {
+      allow get: if isValidId(couponId) && (isMerchantMember(existing().merchantId) || isMerchantOwner(existing().merchantId) || isAdmin());
+      allow list: if isAdmin() || (isEmailVerified() && isMerchantMember(resource.data.merchantId));
+      allow create: if isValidId(couponId) && isValidCoupon(incoming()) && isMerchantManagerOrOwner(incoming().merchantId);
+      allow update: if isValidId(couponId) && isValidCoupon(incoming())
+        && incoming().merchantId == existing().merchantId
+        && incoming().redemptionCount == existing().redemptionCount // Redemption counts change only via server transaction
+        && (isMerchantManagerOrOwner(existing().merchantId) || isAdmin());
+      allow delete: if false;
+    }
+
+    // 14. Loyalty Programs
+    match /loyaltyPrograms/{programId} {
+      allow get: if isValidId(programId) && (isMerchantMember(existing().merchantId) || isMerchantOwner(existing().merchantId) || isAdmin());
+      allow list: if isAdmin() || (isEmailVerified() && isMerchantMember(resource.data.merchantId));
+      allow create, update: if isValidId(programId) && (isMerchantManagerOrOwner(incoming().merchantId) || isAdmin());
+      allow delete: if false;
+    }
+
+    // 15. Subscription Plans (public catalog read; Super Admin write)
+    match /subscriptionPlans/{planId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // 16. Payment Orders & Subscriptions (SERVER / WEBHOOK ONLY WRITES — NEVER CLIENT WRITABLE)
+    match /paymentOrders/{orderId} {
+      allow get: if isValidId(orderId) && (isMerchantOwner(existing().merchantId) || isAdmin());
+      allow list: if isAdmin() || (isEmailVerified() && isMerchantOwner(resource.data.merchantId));
+      allow create, update, delete: if false;
+    }
+
+    match /paymentWebhookEvents/{eventId} {
+      allow read, write: if false;
+    }
+
+    match /subscriptions/{subId} {
+      allow get: if isValidId(subId) && (isMerchantOwner(existing().merchantId) || isAdmin());
+      allow list: if isAdmin() || (isEmailVerified() && isMerchantOwner(resource.data.merchantId));
+      allow create, update, delete: if false;
+    }
+
+    // 17. Audit Logs (append-only server writes; Super Admin read)
+    match /auditLogs/{logId} {
+      allow get, list: if isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    // 18. Platform Settings
+    match /platformSettings/{settingId} {
+      allow get: if settingId == 'public' || isAdmin();
+      allow list, create, update, delete: if isAdmin();
+    }
+  }
+}

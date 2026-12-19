@@ -1,0 +1,211 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Platform user account reference without passwords or raw secrets.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["customer", "merchant_owner", "merchant_manager", "merchant_staff", "platform_support", "super_admin"] },
+        "status": { "type": "string", "enum": ["active", "pending", "suspended", "disabled"] },
+        "merchantId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "status", "createdAt"]
+    },
+    "Merchant": {
+      "title": "Merchant",
+      "description": "Business tenant scoped by merchantId.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUserId": { "type": "string", "maxLength": 128 },
+        "businessName": { "type": "string", "maxLength": 140 },
+        "category": { "type": "string", "maxLength": 80 },
+        "tagline": { "type": "string", "maxLength": 180 },
+        "description": { "type": "string", "maxLength": 600 },
+        "primaryColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "secondaryColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "status": { "type": "string", "enum": ["pending_verification", "active", "suspended", "disabled", "archived"] },
+        "verified": { "type": "boolean" },
+        "subscriptionId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUserId", "businessName", "category", "status", "createdAt"]
+    },
+    "Shop": {
+      "title": "Shop",
+      "description": "Physical shop or branch location owned by a merchant.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "merchantId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "city": { "type": "string", "maxLength": 80 },
+        "address": { "type": "string", "maxLength": 300 },
+        "phone": { "type": "string", "maxLength": 24 },
+        "status": { "type": "string", "enum": ["active", "inactive", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "merchantId", "name", "status", "createdAt"]
+    },
+    "QrCode": {
+      "title": "QrCode",
+      "description": "Dynamic QR experience pointing to /q/{slug}.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "maxLength": 64, "pattern": "^[a-z0-9\\-]+$" },
+        "merchantId": { "type": "string", "maxLength": 128 },
+        "shopId": { "type": "string", "maxLength": 128 },
+        "campaignId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "purpose": { "type": "string", "enum": ["google_review", "instagram", "whatsapp", "website", "google_maps", "upi", "smart_qr", "wifi", "lead_capture", "coupon", "loyalty"] },
+        "templateId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["draft", "active", "paused", "archived"] },
+        "scans": { "type": "integer" },
+        "clicks": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "slug", "merchantId", "shopId", "name", "purpose", "status", "createdAt"]
+    },
+    "QrTemplate": {
+      "title": "QrTemplate",
+      "description": "Platform-wide QR design template managed by Super Admin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 100 },
+        "style": { "type": "string", "enum": ["cute", "premium", "modern", "minimal", "bold", "elegant", "indian_heritage", "professional"] },
+        "active": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "isPremium": { "type": "boolean" }
+      },
+      "required": ["id", "name", "style", "active"]
+    },
+    "Lead": {
+      "title": "Lead",
+      "description": "Consented customer enquiry captured via QR experience.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "merchantId": { "type": "string", "maxLength": 128 },
+        "shopId": { "type": "string", "maxLength": 128 },
+        "qrId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 24 },
+        "email": { "type": "string", "maxLength": 160 },
+        "status": { "type": "string", "enum": ["new", "contacted", "qualified", "converted", "lost"] },
+        "consentGiven": { "type": "boolean" },
+        "consentAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "merchantId", "name", "phone", "consentGiven", "status", "createdAt"]
+    },
+    "OfferCoupon": {
+      "title": "OfferCoupon",
+      "description": "Merchant promotional coupon with server-enforced limits.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "merchantId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 140 },
+        "code": { "type": "string", "maxLength": 40, "pattern": "^[A-Z0-9\\-_]+$" },
+        "discountType": { "type": "string", "enum": ["percentage", "fixed", "free_delivery", "free_gift", "bogo", "loyalty_reward", "custom"] },
+        "discountValue": { "type": "number" },
+        "totalLimit": { "type": "integer" },
+        "perCustomerLimit": { "type": "integer" },
+        "redemptionCount": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "expiryDate": { "type": "string", "format": "date" }
+      },
+      "required": ["id", "merchantId", "title", "code", "discountType", "active"]
+    },
+    "LoyaltyProgram": {
+      "title": "LoyaltyProgram",
+      "description": "Stamp/visit-based loyalty retention program.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "merchantId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "requiredStamps": { "type": "integer" },
+        "rewardDescription": { "type": "string", "maxLength": 240 },
+        "dailyStampCap": { "type": "integer" },
+        "active": { "type": "boolean" }
+      },
+      "required": ["id", "merchantId", "name", "requiredStamps", "rewardDescription", "active"]
+    },
+    "SubscriptionPlan": {
+      "title": "SubscriptionPlan",
+      "description": "Admin-managed commercial plan and backend limits.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "name": { "type": "string", "maxLength": 80 },
+        "monthlyPriceInr": { "type": "number" },
+        "annualPriceInr": { "type": "number" },
+        "qrLimit": { "type": "integer" },
+        "shopLimit": { "type": "integer" },
+        "staffLimit": { "type": "integer" },
+        "trialDays": { "type": "integer" },
+        "active": { "type": "boolean" }
+      },
+      "required": ["id", "name", "monthlyPriceInr", "qrLimit", "shopLimit", "staffLimit", "active"]
+    },
+    "PaymentOrder": {
+      "title": "PaymentOrder",
+      "description": "Cashfree order record written only by trusted backend.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "maxLength": 128 },
+        "merchantId": { "type": "string", "maxLength": 128 },
+        "planId": { "type": "string", "maxLength": 64 },
+        "amountInr": { "type": "number" },
+        "currency": { "type": "string", "enum": ["INR"] },
+        "status": { "type": "string", "enum": ["created", "pending", "successful", "failed", "cancelled", "refunded", "partially_refunded"] },
+        "environment": { "type": "string", "enum": ["SANDBOX", "PRODUCTION"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "merchantId", "planId", "amountInr", "currency", "status", "environment"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Append-only privileged and security action log.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "actorId": { "type": "string", "maxLength": 128 },
+        "actorRole": { "type": "string", "maxLength": 64 },
+        "action": { "type": "string", "maxLength": 120 },
+        "target": { "type": "string", "maxLength": 180 },
+        "merchantId": { "type": "string", "maxLength": 128 },
+        "result": { "type": "string", "enum": ["success", "failure", "blocked"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "actorId", "actorRole", "action", "result", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": "User", "description": "User profile record (owner or admin read)." },
+    "/userProfiles/{userId}": { "schema": "User", "description": "Public display fields isolated from private PII." },
+    "/admins/{userId}": { "schema": "User", "description": "Trusted server-provisioned admin marker docs." },
+    "/merchants/{merchantId}": { "schema": "Merchant", "description": "Tenant merchant business profile." },
+    "/shops/{shopId}": { "schema": "Shop", "description": "Shops belonging to a merchant." },
+    "/merchantMembers/{memberId}": { "schema": "User", "description": "RBAC membership records linking users to merchants and assigned shops." },
+    "/qrCodes/{qrId}": { "schema": "QrCode", "description": "Dynamic QR configurations." },
+    "/qrPublic/{slug}": { "schema": "QrCode", "description": "Read-only public projection exposed for /q/{slug} scan landing pages." },
+    "/qrTemplates/{templateId}": { "schema": "QrTemplate", "description": "Template library managed by Super Admin." },
+    "/leads/{leadId}": { "schema": "Lead", "description": "Consented leads scoped by merchantId." },
+    "/coupons/{couponId}": { "schema": "OfferCoupon", "description": "Offers and coupons scoped by merchantId." },
+    "/loyaltyPrograms/{programId}": { "schema": "LoyaltyProgram", "description": "Loyalty programmes scoped by merchantId." },
+    "/subscriptionPlans/{planId}": { "schema": "SubscriptionPlan", "description": "Publicly readable plan catalog; admin write only." },
+    "/paymentOrders/{orderId}": { "schema": "PaymentOrder", "description": "Cashfree payment orders; server/webhook write only." },
+    "/auditLogs/{logId}": { "schema": "AuditLog", "description": "Append-only audit trail." }
+  }
+}

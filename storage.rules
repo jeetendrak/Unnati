@@ -1,0 +1,59 @@
+rules_version = '2';
+
+// UNNATI (उन्नति) — Firebase Storage Security Rules
+// Validates content type, file size, and merchant/user path ownership.
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isImage() {
+      return request.resource.contentType.matches('image/(png|jpeg|webp|svg\\+xml)');
+    }
+
+    function isUnder5MB() {
+      return request.resource.size < 5 * 1024 * 1024;
+    }
+
+    function isMerchantOwner(merchantId) {
+      return isSignedIn()
+        && firestore.get(/databases/(default)/documents/merchants/$(merchantId)).data.ownerUserId == request.auth.uid;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid));
+    }
+
+    match /merchants/{merchantId}/branding/{fileName} {
+      allow read: if true;
+      allow write: if (isMerchantOwner(merchantId) || isAdmin()) && isImage() && isUnder5MB();
+    }
+
+    match /merchants/{merchantId}/shops/{shopId}/{fileName} {
+      allow read: if isMerchantOwner(merchantId) || isAdmin();
+      allow write: if (isMerchantOwner(merchantId) || isAdmin()) && isImage() && isUnder5MB();
+    }
+
+    match /merchants/{merchantId}/qr-assets/{qrId}/{fileName} {
+      allow read: if isMerchantOwner(merchantId) || isAdmin();
+      allow write: if (isMerchantOwner(merchantId) || isAdmin()) && (isImage() || request.resource.contentType == 'application/pdf') && request.resource.size < 10 * 1024 * 1024;
+    }
+
+    match /templates/{templateId}/{fileName} {
+      allow read: if true;
+      allow write: if isAdmin() && isImage() && isUnder5MB();
+    }
+
+    match /users/{userId}/{fileName} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow write: if isSignedIn() && request.auth.uid == userId && isImage() && isUnder5MB();
+    }
+  }
+}

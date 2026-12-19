@@ -1,0 +1,6 @@
+{
+  "name": "UNNATI — Har Business Ki Unnati",
+  "description": "QR-powered business growth and customer engagement SaaS platform for Indian businesses. Scan. Connect. Grow.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,1865 @@
+# MASTER APPLICATION BUILD PROMPT — UNNATI
+
+## PROJECT IDENTITY
+
+Build a complete, production-oriented, multi-tenant SaaS web application named **UNNATI (उन्नति)**.
+
+Brand tagline: **Har Business Ki Unnati.**
+
+Supporting tagline: **Scan. Connect. Grow.**
+
+UNNATI is a QR-powered business growth and customer engagement platform. It helps local businesses, retailers, restaurants, cafes, salons, clinics, hotels, gyms, service providers, boutiques and other businesses attract customers, build trust, generate leads, increase customer engagement, improve repeat visits and grow revenue through smart QR experiences.
+
+This is NOT primarily a printing business or a static QR-code generator.
+
+The platform should enable a business to create QR-powered experiences, place those QR codes on physical or digital materials, and convert scans into measurable business actions.
+
+Build the complete application with functional customer-facing experiences, merchant dashboard, super-admin panel, database, authentication, backend APIs, QR generation, analytics, subscription management and Cashfree payment gateway integration.
+
+Do not create a phased implementation plan. Do not stop after creating a frontend prototype. Do not leave important features as decorative buttons, placeholders or non-functional mockups. Build the entire integrated application with a consistent data model and working workflows.
+
+---
+
+# 1. EXISTING PROJECT CONFIGURATION
+
+Use the following Firebase project:
+
+Firebase Project ID: unnati-qr-007
+
+Firebase Console:
+https://console.firebase.google.com/project/unnati-qr-007/overview
+
+Use this project as the primary Firebase infrastructure.
+
+Important:
+- Inspect the existing Firebase project configuration before implementing services.
+- Reuse existing enabled Firebase services where appropriate.
+- Do not delete or overwrite existing Firebase resources.
+- Do not invent Firebase credentials.
+- Do not expose service account credentials, private keys or secrets.
+- Do not put sensitive backend credentials in client-side code.
+- Create a clear .env.example containing placeholders only.
+- Do not commit .env, service-account files, private keys or actual API credentials.
+- Do not claim Firebase deployment is complete unless it has actually been performed and verified.
+
+Development workflow:
+
+1. Google AI Studio for initial generation and development.
+2. VS Code / Antigravity for local development, editing, debugging and validation.
+3. GitHub as the single source of truth for application source code.
+4. Vercel for staging deployment.
+5. Hostinger Node.js Web App hosting for production deployment.
+
+Keep the application compatible with both Vercel and Hostinger.
+
+Do not use Vercel-only databases, Blob storage, KV, Edge Functions or platform-specific features that would make production migration difficult.
+
+Use standard Next.js Node.js server functionality where needed. Use Firebase Cloud Functions for privileged backend operations.
+
+---
+
+# 2. BRAND IDENTITY AND DESIGN SYSTEM
+
+Brand name: UNNATI
+Devanagari: उन्नति
+Primary tagline: Har Business Ki Unnati.
+Supporting tagline: Scan. Connect. Grow.
+
+Brand meaning: Progress, expansion, advancement and prosperity.
+
+Brand positioning:
+A modern Indian business growth platform that makes digital customer engagement accessible to every business.
+
+The brand must feel:
+- Indian at heart.
+- Modern in technology.
+- Premium but accessible.
+- Trustworthy and professional.
+- Friendly for small business owners.
+- Scalable for larger businesses and multiple locations.
+
+## Colour palette
+
+Use the following palette consistently:
+
+- Deep forest green: #153B35
+- Growth teal: #1D7662
+- Champagne gold: #E4BD70
+- Warm ivory: #F4F2EA
+- Charcoal: #252B29
+- White: #FFFFFF
+- Muted grey: #75817B
+
+Use forest green for primary brand areas, dark navigation, headers and major actions.
+
+Use growth teal for success states, QR-related highlights and positive engagement.
+
+Use champagne gold sparingly for premium accents, highlights and selected elements.
+
+Use warm ivory and white for clean content areas.
+
+Avoid excessive gradients, excessive shadows, neon colours and generic AI-generated dashboard aesthetics.
+
+## Logo
+
+Create a clean, scalable UNNATI wordmark.
+
+Use a modern upward-growth symbol with subtle geometric inspiration from QR patterns.
+
+The logo should work in:
+- Full wordmark format.
+- Compact square icon.
+- Favicon.
+- Merchant dashboard.
+- Customer QR landing pages.
+- Downloadable QR artwork.
+
+Use clean typography. Ensure the English wordmark remains highly readable.
+
+## Reference design
+
+Use the following website as a visual and feature reference:
+
+https://engage.nextbizstudio.com/
+
+Study its design language, QR templates, colour combinations, layouts, QR placement, live preview, customisation experience and promotional design examples.
+
+The reference is for visual inspiration and feature understanding only. Do not copy its branding, name, code or exact copyrighted artwork.
+
+Create original UNNATI templates with a similar level of variety and polish.
+
+Use a responsive design for desktop, tablet and mobile.
+
+---
+
+# 3. APPLICATION ARCHITECTURE
+
+Create three primary application areas:
+
+A. Public website and customer QR experiences.
+B. Merchant portal and dashboard.
+C. Super Admin portal.
+
+Also create a shared backend and data layer.
+
+Use role-based access control.
+
+Roles:
+- Public visitor.
+- Customer.
+- Merchant owner.
+- Merchant staff.
+- Merchant manager.
+- Platform support.
+- Super Admin.
+
+A user may have different roles in different business contexts. Do not assume every authenticated user is a merchant.
+
+Support multiple merchants, multiple shops under a merchant, and multiple staff members per shop.
+
+Every merchant-owned document must be scoped by merchantId and, where applicable, shopId.
+
+Prevent cross-merchant access at the backend and database security-rule level.
+
+Use a central permission system rather than scattered hardcoded role checks.
+
+---
+
+# 4. PUBLIC WEBSITE
+
+Create a professional public-facing website for UNNATI.
+
+Pages:
+
+1. Home.
+2. Features.
+3. How It Works.
+4. QR Solutions.
+5. Industries.
+6. Pricing.
+7. About UNNATI.
+8. Contact.
+9. FAQ.
+10. Login.
+11. Merchant registration.
+12. Terms and Conditions.
+13. Privacy Policy.
+14. Refund and Cancellation Policy.
+
+Homepage sections:
+
+- Hero headline: Grow Your Business with Every Scan.
+- Supporting text explaining QR-powered customer growth.
+- Primary CTA: Start Growing.
+- Secondary CTA: Explore Features.
+- Interactive QR experience demonstration.
+- Business categories served.
+- Google Review growth section.
+- WhatsApp connection section.
+- Social media growth section.
+- Lead generation section.
+- Coupons and loyalty section.
+- Merchant dashboard preview.
+- QR design examples.
+- Analytics preview.
+- Pricing plans.
+- Customer testimonials, using clearly identified sample content until real testimonials exist.
+- FAQ.
+- Footer.
+
+The public website must clearly explain that UNNATI helps businesses turn offline interactions into measurable digital engagement.
+
+---
+
+# 5. CUSTOMER EXPERIENCE — QR SCAN DESTINATION
+
+This is one of the most important parts of the application.
+
+A customer scanning a QR code should reach a fast, mobile-first, attractive business experience.
+
+Do not force customers to create an account for simple actions such as opening a website, WhatsApp, Google Maps or social profiles.
+
+Customer login should be requested only when a feature requires identity, such as saving loyalty progress, claiming account-specific rewards or viewing customer history.
+
+Each QR must resolve to a unique, secure UNNATI URL.
+
+Suggested URL:
+
+https://your-domain.com/q/{qrSlug}
+
+Each QR must be dynamically configurable without changing the printed QR artwork, whenever its destination type supports dynamic routing.
+
+## Supported QR experiences
+
+Implement the following destination types:
+
+### A. Google Review QR
+- Display merchant name and branding.
+- Display a clear review request.
+- Provide a prominent Write a Google Review button.
+- Open the merchant's configured Google review URL.
+- Track QR scans and review-link clicks.
+- Never fabricate or automatically submit Google reviews.
+- Never incentivise only positive reviews.
+- Allow the merchant to configure compliant review messaging.
+
+### B. Instagram Follow QR
+- Display the merchant's Instagram profile.
+- Provide a Follow on Instagram action.
+- Track clicks.
+- Allow additional social links.
+
+### C. WhatsApp Chat QR
+- Open WhatsApp with the merchant's configured number.
+- Support configurable pre-filled messages.
+- Support enquiry, booking and reorder messages.
+- Track click events without claiming a message was actually sent.
+
+### D. Website / Custom Link QR
+- Redirect to a configured website or URL.
+- Support safe URL validation.
+- Track redirect events.
+
+### E. Google Maps QR
+- Open the merchant's configured Google Maps location.
+- Display address and directions action.
+
+### F. UPI Payment QR
+- Allow a merchant to configure an approved UPI payment destination.
+- Generate a valid UPI payment URI and QR where applicable.
+- Display the business name and payment details.
+- Do not falsely mark a UPI transaction as paid merely because a customer opened a UPI app.
+- Clearly distinguish payment initiation from payment confirmation.
+- Use verified payment provider integrations for any automated payment status.
+
+### G. Smart QR / Multi-action landing page
+Create a custom branded landing page that can contain:
+- Business logo.
+- Business name.
+- Description.
+- Website.
+- WhatsApp.
+- Phone call.
+- Instagram.
+- Facebook.
+- Google Maps.
+- Google Reviews.
+- Offers.
+- Menu or catalogue.
+- Appointment or enquiry link.
+- Custom buttons.
+
+Allow merchants to enable, disable, reorder and customise these actions.
+
+### H. Guest Wi-Fi QR
+- Allow merchants to enter network name, security type and password.
+- Generate a standard Wi-Fi QR payload.
+- Ensure the password is not uploaded unnecessarily or exposed in analytics.
+- Clearly explain that anyone who scans the QR may be able to access the configured network.
+
+### I. Free Sign-in / Customer Registration
+- Display merchant branding.
+- Collect customer details with consent.
+- Support name, mobile number and optional email.
+- Provide configurable consent language.
+- Prevent duplicate spam submissions.
+- Save valid leads under the correct merchant and shop.
+- Allow merchant-configured lead forms.
+
+### J. Coupon / Offer QR
+- Display a promotion or offer.
+- Allow eligible customers to claim an offer.
+- Generate or validate unique coupon codes.
+- Enforce redemption rules.
+- Prevent reuse of single-use coupons.
+
+### K. Loyalty QR
+- Allow customers to enrol in a merchant loyalty programme.
+- Track stamps or qualifying visits.
+- Display progress and available rewards.
+- Prevent duplicate or fraudulent stamp submissions.
+- Require merchant-side validation for eligible reward events.
+
+---
+
+# 6. QR STUDIO — COMPLETE QR CREATION ENGINE
+
+Create a full-featured QR Studio.
+
+This must be a functional multi-step QR creation workflow with a live preview.
+
+Suggested workflow:
+
+Step 1: Choose QR purpose.
+Step 2: Choose business category.
+Step 3: Select design template.
+Step 4: Configure QR destination.
+Step 5: Add branding and business details.
+Step 6: Customise QR appearance.
+Step 7: Customise text and instructions.
+Step 8: Preview.
+Step 9: Save and publish.
+Step 10: Download or share.
+
+## Business categories
+
+Include:
+
+- Cafe.
+- Restaurant.
+- Bakery and sweets.
+- Salon and spa.
+- Nail studio.
+- Clinic and pharmacy.
+- Gym and yoga.
+- Boutique and fashion.
+- Jewellery.
+- Kirana and grocery.
+- Hotel and accommodation.
+- Interior and design studio.
+- Repair and services.
+- Kids and gifts.
+- Professional services.
+- Education.
+- Other.
+
+## Template library
+
+Build an extensible template library with original UNNATI designs.
+
+Include design styles:
+- Cute.
+- Premium.
+- Modern.
+- Minimal.
+- Bold.
+- Elegant.
+- Traditional Indian-inspired.
+- Professional.
+
+Templates should be filterable by:
+- QR purpose.
+- Industry.
+- Style.
+- Colour palette.
+- Popularity.
+- Recently added.
+
+Every template must have:
+- Template ID.
+- Template name.
+- Thumbnail.
+- Supported QR types.
+- Layout configuration.
+- Colour configuration.
+- Typography configuration.
+- QR placement.
+- Text placement.
+- Supported print formats.
+- Active/inactive status.
+
+Allow Super Admin to add, edit, duplicate, preview, publish and archive templates.
+
+## Branding Studio
+
+Allow merchant to configure:
+
+- Business name.
+- Logo.
+- Business description.
+- Phone number.
+- WhatsApp number.
+- Email.
+- Website.
+- Instagram.
+- Facebook.
+- Address.
+- Tagline.
+- Primary brand colour.
+- Secondary brand colour.
+
+Save branding profiles for reuse across QR campaigns.
+
+## QR customisation
+
+Provide:
+
+- QR foreground colour.
+- QR background colour.
+- QR dot pattern.
+- QR corner style.
+- Eye style.
+- Centre logo.
+- Logo size.
+- Scan frame.
+- Headline.
+- Supporting text.
+- Instructions.
+- Footer text.
+- CTA text.
+
+Maintain QR readability. Do not allow unsafe low-contrast combinations without warning.
+
+Always use a valid QR-generation library and verify the generated QR encodes the intended destination.
+
+Provide an actual QR preview, not a decorative placeholder.
+
+Do not publish sample QR codes with dummy destinations.
+
+## QR export
+
+Provide:
+- PNG.
+- SVG.
+- PDF.
+- Print-ready PDF.
+- A4 layout.
+- A4 two-card layout.
+- 4 × 6 inch standee format.
+- Custom dimensions where supported.
+- High-resolution output.
+
+Use proper margins, bleed and safe zones for print layouts.
+
+Include a QR validation checklist:
+- Destination configured.
+- QR generated successfully.
+- Contrast acceptable.
+- QR size appropriate.
+- Centre logo not obstructing essential QR data.
+- Scan test passed.
+- Business branding completed.
+
+Allow merchants to download, preview and share QR designs.
+
+---
+
+# 7. PARCEL LABELS AND PROMOTIONAL STICKERS
+
+Include a secondary marketing asset generator. This is not the primary business model, but it supports merchant engagement.
+
+Create a Label Studio with a guided workflow:
+
+1. Choose label size and format.
+2. Select design.
+3. Configure wording.
+4. Configure offer or reward.
+5. Preview.
+6. Download.
+
+Support:
+- Thank-you labels.
+- Review request labels.
+- WhatsApp reorder labels.
+- Instagram follow labels.
+- Discount stickers.
+- Coupon labels.
+- Loyalty stamp labels.
+- Promotional parcel inserts.
+
+Allow QR placement and merchant branding.
+
+## Offer and coupon engine
+
+Support:
+- Percentage discount.
+- Fixed amount discount.
+- Free delivery.
+- Free gift.
+- Buy X get Y.
+- Loyalty reward.
+- Custom offer.
+
+Coupon configuration:
+- Coupon title.
+- Description.
+- Discount type.
+- Discount amount.
+- Start date.
+- Expiry date.
+- Total redemption limit.
+- Per-customer redemption limit.
+- Minimum order value.
+- Applicable products or categories.
+- Applicable shops.
+- Single-use or reusable.
+- Active/inactive state.
+
+Generate unique coupon codes where needed.
+
+Validate coupon eligibility on the backend.
+
+Never rely only on frontend validation.
+
+Prevent multiple redemptions beyond configured limits.
+
+Provide an auditable redemption history.
+
+---
+
+# 8. LOYALTY AND CUSTOMER RETENTION
+
+Build a configurable loyalty engine.
+
+Support:
+
+- Stamp-based rewards.
+- Visit-based rewards.
+- Purchase-based rewards where the merchant has a valid verification mechanism.
+- Configurable stamp targets.
+- Configurable rewards.
+- Reward expiry.
+- Customer loyalty history.
+- Merchant-side validation.
+- Redemption tracking.
+
+Example:
+
+Buy 5 qualifying visits, get 1 reward.
+
+The merchant must be able to configure:
+- Programme name.
+- Number of required stamps.
+- Reward description.
+- Validity.
+- Eligible shops.
+- Stamp rules.
+- Redemption conditions.
+
+Support a merchant-controlled stamp workflow.
+
+Provide two possible stamp methods:
+1. Merchant scans a customer loyalty QR and awards an eligible stamp.
+2. Customer scans a merchant-specific QR and completes a controlled claim workflow.
+
+Do not allow a public QR alone to grant unlimited stamps.
+
+Add duplicate-event protection, rate limiting and transaction logs.
+
+Support configurable restrictions such as one stamp per customer per day.
+
+---
+
+# 9. MERCHANT REGISTRATION AND ONBOARDING
+
+Create a complete merchant registration flow.
+
+Merchant onboarding:
+
+1. Create account.
+2. Verify mobile number or email.
+3. Sign in.
+4. Create business profile.
+5. Select business category.
+6. Add business details.
+7. Add logo.
+8. Create first shop/location.
+9. Configure contact details.
+10. Select subscription or trial.
+11. Complete payment if required.
+12. Enter merchant dashboard.
+13. Create first QR campaign.
+
+Authentication:
+- Email/password.
+- Google login.
+- Phone OTP where configured.
+
+Use Firebase Authentication.
+
+Allow password reset and secure account recovery.
+
+Do not store passwords in Firestore.
+
+Merchant account status:
+- Pending verification.
+- Active.
+- Suspended.
+- Disabled.
+- Deleted/archived.
+
+Create a merchant profile with:
+- Merchant ID.
+- Owner user ID.
+- Business name.
+- Category.
+- Logo.
+- Address.
+- Contact details.
+- Subscription ID.
+- Status.
+- Created date.
+- Verification status.
+
+Support multiple shops under one merchant.
+
+---
+
+# 10. MERCHANT DASHBOARD
+
+Build a polished, functional merchant dashboard.
+
+Sidebar navigation:
+
+1. Overview.
+2. My Business.
+3. Shops / Locations.
+4. QR Studio.
+5. My QR Codes.
+6. Campaigns.
+7. Customers.
+8. Leads.
+9. Google Reviews.
+10. Social Engagement.
+11. Offers & Coupons.
+12. Loyalty Programmes.
+13. Label Studio.
+14. Analytics.
+15. Subscription & Billing.
+16. Team & Staff.
+17. Notifications.
+18. Settings.
+19. Help & Support.
+
+## Dashboard overview
+
+Display:
+
+- Total QR codes.
+- Active QR codes.
+- Total scans.
+- Unique visitors where reliably measurable.
+- QR click-throughs.
+- WhatsApp clicks.
+- Website clicks.
+- Google review link clicks.
+- Social profile clicks.
+- Leads captured.
+- Coupons claimed.
+- Coupons redeemed.
+- Loyalty enrolments.
+- Rewards redeemed.
+
+Provide date filters:
+- Today.
+- Yesterday.
+- Last 7 days.
+- Last 30 days.
+- Last 90 days.
+- Custom date range.
+
+Charts:
+- Scans over time.
+- Engagement by QR type.
+- Engagement by shop.
+- Campaign performance.
+- Device breakdown.
+- Geographic breakdown only when reliable and privacy-appropriate.
+
+Clearly distinguish:
+- QR scans.
+- Unique estimated visitors.
+- Button clicks.
+- External redirects.
+- Verified business outcomes.
+
+Do not claim a Google review was submitted when only the review link was opened.
+
+## My Business
+
+Allow merchants to:
+- Edit business details.
+- Upload and change logo.
+- Update contact details.
+- Update address.
+- Manage social links.
+- Manage brand colours.
+- Manage business descriptions.
+
+## Shops / Locations
+
+Support multiple shops.
+
+Each shop should have:
+- Shop ID.
+- Merchant ID.
+- Name.
+- Address.
+- Contact number.
+- Operating status.
+- QR campaigns.
+- Staff assignments.
+- Shop-specific analytics.
+
+Allow adding, editing, activating, deactivating and archiving shops.
+
+## My QR Codes
+
+Display all QR codes in a table and card layout.
+
+Fields:
+- QR name.
+- QR type.
+- Shop.
+- Destination.
+- Campaign.
+- Created date.
+- Scan count.
+- Status.
+- Last activity.
+
+Actions:
+- View.
+- Edit.
+- Duplicate.
+- Pause.
+- Resume.
+- Archive.
+- Download.
+- Share.
+- View analytics.
+
+Support search and filters.
+
+Dynamic QR destination updates must not change the printed QR image.
+
+If a QR is disabled or archived, show an appropriate branded fallback page instead of an unexpected error.
+
+## Campaign management
+
+Allow merchants to group QR codes into campaigns.
+
+Campaign fields:
+- Campaign name.
+- Description.
+- Start date.
+- End date.
+- Associated QR codes.
+- Shop.
+- Status.
+- Campaign analytics.
+
+## Customer management
+
+Provide a merchant customer directory.
+
+Show only customers who have interacted with the merchant and whose data the merchant is authorised to access.
+
+Fields:
+- Name.
+- Mobile.
+- Email.
+- First interaction.
+- Last interaction.
+- Loyalty status.
+- Coupon history.
+- Consent status.
+
+Allow search and filters.
+
+Respect consent and data privacy. Do not expose customer data across merchants.
+
+## Leads
+
+Provide:
+- Lead list.
+- Lead source QR.
+- Shop.
+- Customer contact details.
+- Enquiry.
+- Date.
+- Status.
+- Assigned staff.
+- Notes.
+
+Lead statuses:
+- New.
+- Contacted.
+- Qualified.
+- Converted.
+- Lost.
+
+Allow CSV export subject to permission and plan limits.
+
+## Notifications
+
+Create in-app notifications for:
+- New lead.
+- New customer enrolment.
+- Coupon claim.
+- Reward redemption.
+- Subscription expiry.
+- Payment success.
+- Payment failure.
+- Important platform notices.
+
+---
+
+# 11. MERCHANT STAFF AND TEAM MANAGEMENT
+
+Allow merchant owners to invite staff.
+
+Roles:
+- Owner.
+- Manager.
+- Staff.
+
+Use granular permissions.
+
+Examples:
+- Owner: full access to their merchant account.
+- Manager: manage assigned shops, QR campaigns and customers.
+- Staff: access only permitted operational features.
+
+Support:
+- Staff invitation.
+- Accept invitation.
+- Role assignment.
+- Shop assignment.
+- Permission management.
+- Staff activation/deactivation.
+- Access revocation.
+
+A merchant must never be able to grant themselves Super Admin permissions.
+
+---
+
+# 12. SUPER ADMIN PANEL
+
+Create a separate, secure administration portal.
+
+Suggested route:
+/admin
+
+Super Admin must have complete platform-level control.
+
+Do not use a frontend-only admin password or hardcoded role.
+
+Create secure server-side role verification.
+
+Admin navigation:
+
+1. Admin Overview.
+2. Merchants.
+3. Shops.
+4. Customers.
+5. Admin Users.
+6. QR Codes.
+7. Templates.
+8. Campaigns.
+9. Offers.
+10. Loyalty Programmes.
+11. Subscriptions.
+12. Payments.
+13. Transactions.
+14. Coupons.
+15. Analytics.
+16. Support Tickets.
+17. Notifications.
+18. Content Management.
+19. System Settings.
+20. Audit Logs.
+
+## Admin overview
+
+Display:
+- Total merchants.
+- Active merchants.
+- Suspended merchants.
+- Total shops.
+- Registered customers.
+- Total QR codes.
+- Total scans.
+- Active subscriptions.
+- Trial accounts.
+- Subscription revenue.
+- Successful payments.
+- Failed payments.
+- Refunds.
+- Platform usage.
+
+## Merchant management
+
+Super Admin can:
+- View all merchants.
+- Search merchants.
+- Create merchant accounts.
+- Edit merchant details.
+- Verify merchants.
+- Suspend merchants.
+- Reactivate merchants.
+- Archive merchants.
+- View associated shops.
+- View subscription.
+- View payments.
+- View QR campaigns.
+- View usage analytics.
+- Reset account access through secure supported flows.
+- Assign merchant plans.
+
+All sensitive administrative operations must be logged.
+
+Do not expose passwords or store recoverable passwords.
+
+## User management
+
+Separate sections for:
+- Customers.
+- Merchants.
+- Merchant staff.
+- Platform administrators.
+
+Admin can:
+- Search users.
+- View account information.
+- Assign permitted roles.
+- Suspend or reactivate accounts.
+- Disable access.
+- Initiate secure password reset.
+- View activity history.
+
+Require explicit permission for destructive actions.
+
+Use soft deletion and archival wherever practical.
+
+## Template management
+
+Admin can:
+- Add templates.
+- Edit templates.
+- Duplicate templates.
+- Preview templates.
+- Publish templates.
+- Archive templates.
+- Categorise templates.
+- Set supported QR types.
+- Set industry categories.
+- Set template visibility.
+- Mark featured templates.
+
+## Subscription management
+
+Admin can configure:
+- Plan name.
+- Description.
+- Price.
+- Billing period.
+- Free trial duration.
+- QR limits.
+- Shop limits.
+- Staff limits.
+- Scan or usage limits.
+- Analytics availability.
+- Export permissions.
+- Premium template access.
+- Loyalty features.
+- Coupon features.
+- Support level.
+
+Provide:
+- Free plan.
+- Free trial.
+- Paid subscription plans.
+- Monthly and annual billing where configured.
+
+Do not hardcode commercial pricing. Allow the administrator to manage pricing from the dashboard.
+
+## Platform configuration
+
+Admin can manage:
+- Brand settings.
+- Logo.
+- Colours.
+- Public website content.
+- Contact information.
+- Terms and privacy URLs.
+- Feature toggles.
+- Notification templates.
+- Subscription plans.
+- Payment settings.
+- QR template library.
+- System maintenance notices.
+
+---
+
+# 13. SUBSCRIPTION AND BILLING SYSTEM
+
+Build a complete subscription management system.
+
+Support:
+- Free trial.
+- Free plan.
+- Paid monthly plan.
+- Paid annual plan.
+- Upgrade.
+- Downgrade.
+- Renewal.
+- Cancellation.
+- Expiry.
+- Failed payment.
+- Grace period.
+- Admin-issued plan assignment.
+
+Subscription statuses:
+- Trial.
+- Active.
+- Payment pending.
+- Past due.
+- Grace period.
+- Cancelled.
+- Expired.
+- Suspended.
+
+Enforce subscription limits on the backend.
+
+For example:
+- QR creation limits.
+- Active QR limits.
+- Shop limits.
+- Staff limits.
+- Template access.
+- Analytics access.
+- Export permissions.
+
+Display clear subscription status and usage in the merchant dashboard.
+
+Do not delete merchant data merely because a subscription expires.
+
+Define configurable restrictions for expired accounts.
+
+Keep payment records and subscription history auditable.
+
+---
+
+# 14. CASHFREE PAYMENT GATEWAY — SECURE IMPLEMENTATION
+
+Integrate Cashfree Payment Gateway for UNNATI subscriptions and other platform charges where applicable.
+
+Use official Cashfree developer documentation:
+
+https://www.cashfree.com/docs/payments/overview
+
+Webhook verification reference:
+
+https://www.cashfree.com/devstudio/preview/pg/tools/webhookVerification
+
+Use Cashfree hosted checkout or the official supported web checkout SDK.
+
+Never collect or store card numbers, CVV, UPI PINs or banking passwords in UNNATI.
+
+## Secure payment architecture
+
+All Cashfree privileged operations must execute on the trusted backend.
+
+Create secure backend endpoints or Firebase Cloud Functions for:
+
+- Create payment order.
+- Fetch order/payment status.
+- Verify webhook.
+- Update subscription.
+- Handle payment failure.
+- Process refunds where authorised.
+- Reconcile transactions.
+
+Never call Cashfree order-creation APIs directly from browser code.
+
+Never expose:
+- Cashfree secret key.
+- Cashfree client secret.
+- Webhook signing secret.
+- Firebase service account private key.
+- Admin SDK credentials.
+
+Use Firebase Secret Manager / Functions secrets for Cashfree credentials.
+
+Required configuration placeholders:
+
+CASHFREE_APP_ID
+CASHFREE_SECRET_KEY
+CASHFREE_WEBHOOK_SECRET
+CASHFREE_ENVIRONMENT
+
+Use sandbox mode by default.
+
+Production mode must be explicitly configured using the actual production credentials.
+
+Do not invent credentials.
+
+## Payment workflow
+
+1. Merchant selects a plan.
+2. Backend fetches the plan and authoritative price from Firestore.
+3. Backend validates merchant eligibility.
+4. Backend creates a unique internal order ID.
+5. Backend creates the Cashfree order using the secret credentials.
+6. Backend returns only the necessary checkout session information.
+7. Frontend opens official Cashfree checkout.
+8. Customer completes payment.
+9. Frontend displays a pending/processing state.
+10. Cashfree sends webhook.
+11. Backend verifies webhook signature using the exact raw request body and required Cashfree headers.
+12. Backend checks order ID, amount, currency and payment status.
+13. Backend uses an idempotent transaction to record the verified payment.
+14. Subscription is activated only after verified successful payment.
+15. Merchant receives confirmation.
+16. Merchant dashboard displays updated subscription.
+
+Do not trust a browser redirect or frontend success response as proof of payment.
+
+## Webhook security
+
+- Capture the exact raw request body.
+- Verify the Cashfree webhook signature.
+- Reject invalid signatures.
+- Verify expected order ID.
+- Verify amount and currency.
+- Verify payment status.
+- Implement idempotency.
+- Prevent duplicate subscription activation.
+- Store webhook event IDs and processing results.
+- Log failed verification attempts.
+- Handle duplicate and out-of-order events safely.
+- Do not log secrets or sensitive payment details.
+
+Do not allow the browser to directly modify payment status or subscription status.
+
+Create payment states:
+- Created.
+- Pending.
+- Successful.
+- Failed.
+- Cancelled.
+- Refunded.
+- Partially refunded where supported.
+
+Add an admin payment reconciliation view.
+
+Never store payment credentials or card data.
+
+Do not mark a transaction successful until independently verified through a trusted Cashfree response or verified webhook.
+
+---
+
+# 15. QR ANALYTICS AND EVENT TRACKING
+
+Build a central analytics event system.
+
+Record events such as:
+- QR scan.
+- Landing page opened.
+- Google review button clicked.
+- Instagram clicked.
+- WhatsApp clicked.
+- Website clicked.
+- Maps opened.
+- Lead submitted.
+- Coupon claimed.
+- Coupon redeemed.
+- Loyalty enrolled.
+- Stamp awarded.
+- Reward redeemed.
+
+Every event should include relevant fields:
+- Event ID.
+- Event type.
+- Merchant ID.
+- Shop ID.
+- QR ID.
+- Campaign ID.
+- Timestamp.
+- Destination type.
+- Device category where reliably detected.
+- Referrer where available.
+- Anonymous session identifier where appropriate.
+
+Do not store unnecessary personal information.
+
+Use rate limiting and abuse detection.
+
+Do not count every repeated refresh as a new unique visitor.
+
+Create reliable aggregate analytics so the merchant dashboard does not need to read millions of raw events for every chart.
+
+Use scheduled aggregation and retention policies.
+
+Respect privacy and applicable Indian data-protection requirements.
+
+---
+
+# 16. DATABASE DESIGN — FIRESTORE
+
+Create a clear, scalable Firestore structure.
+
+Suggested collections:
+
+users
+userProfiles
+merchants
+shops
+merchantMembers
+staffInvitations
+roles
+permissions
+qrCodes
+qrTemplates
+qrCampaigns
+qrEvents
+analyticsAggregates
+customerProfiles
+merchantCustomers
+leads
+offers
+coupons
+couponRedemptions
+loyaltyPrograms
+loyaltyMembers
+loyaltyStamps
+loyaltyRedemptions
+subscriptions
+subscriptionPlans
+paymentOrders
+payments
+paymentWebhookEvents
+notifications
+supportTickets
+auditLogs
+platformSettings
+
+Use document IDs consistently.
+
+Every merchant-owned record must include merchantId.
+
+Where applicable, include shopId.
+
+Use timestamps and createdBy/updatedBy metadata.
+
+Use soft deletion for important business records.
+
+Use server-side transactions for:
+- Payment status changes.
+- Coupon redemption.
+- Loyalty stamp awards.
+- Reward redemption.
+- Subscription activation.
+- Usage-limit enforcement.
+
+Design Firestore indexes for actual queries.
+
+Avoid unbounded arrays in documents.
+
+Do not put all customer activity inside one merchant document.
+
+Avoid inefficient collection scans.
+
+Create appropriate pagination.
+
+---
+
+# 17. FIREBASE SECURITY AND BACKEND ARCHITECTURE
+
+Use:
+
+- Firebase Authentication.
+- Cloud Firestore.
+- Firebase Storage.
+- Firebase Cloud Functions v2.
+- Firebase Admin SDK.
+- Firebase App Check.
+
+Use server-side Firebase Admin SDK only in trusted server environments.
+
+Configure Firestore Security Rules with deny-by-default principles.
+
+Configure Storage Rules.
+
+Security requirements:
+
+1. Users can only access their own account information.
+2. Merchants can only access their merchant data.
+3. Merchant staff can access only assigned shops and permitted resources.
+4. Customers can access only their own loyalty and customer records where applicable.
+5. Public QR landing pages expose only intentionally public business information.
+6. Private merchant information must never be exposed through public QR endpoints.
+7. Only authorised backend operations can change payment and subscription status.
+8. Only authorised admin identities can access platform-wide resources.
+9. Prevent role escalation.
+10. Validate all user-supplied data.
+11. Use App Check where supported.
+12. Add rate limiting to public endpoints.
+13. Protect file uploads by type, size and ownership.
+14. Do not expose raw sensitive event data to the public.
+15. Maintain audit logs for privileged operations.
+
+Use Secret Manager for Cashfree credentials and other private backend secrets.
+
+Do not put private secrets in:
+- NEXT_PUBLIC_ variables.
+- VITE_ variables.
+- Client-side JavaScript.
+- GitHub.
+- Browser local storage.
+- Firestore public documents.
+- Error messages.
+- Application logs.
+
+Firebase client configuration values required by the web SDK are not equivalent to service-account private keys. Protect actual data using Authentication, Security Rules, App Check and server-side authorisation.
+
+Use a clear environment separation for development, staging and production.
+
+---
+
+# 18. FILE STORAGE AND UPLOADS
+
+Use Firebase Storage for:
+
+- Merchant logos.
+- Business images.
+- Template assets.
+- QR design exports where persistence is needed.
+- Supporting documents where authorised.
+
+Suggested structure:
+
+merchants/{merchantId}/branding/
+merchants/{merchantId}/shops/{shopId}/
+merchants/{merchantId}/qr-assets/{qrId}/
+templates/{templateId}/
+users/{userId}/
+
+Validate:
+- File type.
+- File size.
+- Upload permissions.
+- Ownership.
+- File name.
+- Storage path.
+
+Do not allow arbitrary executable uploads.
+
+Use signed URLs or authenticated access where private files are involved.
+
+Do not expose private merchant files publicly.
+
+---
+
+# 19. CUSTOMER PRIVACY AND CONSENT
+
+Implement privacy-conscious customer data handling.
+
+Requirements:
+- Clear consent when collecting personal data.
+- Explain why information is collected.
+- Allow optional fields where possible.
+- Avoid collecting unnecessary personal information.
+- Allow customers to request account/data deletion where applicable.
+- Provide merchant-specific customer-data separation.
+- Provide a privacy policy.
+- Track consent records and consent timestamps.
+- Restrict staff access to customer information.
+- Protect customer exports.
+- Avoid storing sensitive data in QR URLs.
+
+Do not place mobile numbers, email addresses, passwords or private identifiers directly in QR URLs.
+
+Use opaque IDs or secure tokens.
+
+---
+
+# 20. NOTIFICATIONS
+
+Create a reusable notification service.
+
+Support in-app notifications.
+
+Design the architecture to allow future integration of:
+- Email.
+- SMS.
+- WhatsApp Business messaging.
+- Push notifications.
+
+Do not fake message delivery.
+
+If an external provider is not configured, show the feature as not configured rather than reporting successful delivery.
+
+Allow admin configuration of notification templates.
+
+---
+
+# 21. SEARCH, FILTERS AND EXPORTS
+
+Implement global and contextual search.
+
+Merchant search:
+- QR codes.
+- Campaigns.
+- Shops.
+- Customers.
+- Leads.
+- Coupons.
+
+Admin search:
+- Merchants.
+- Users.
+- Payments.
+- Subscriptions.
+- QR codes.
+- Support tickets.
+
+Support:
+- Search.
+- Pagination.
+- Sorting.
+- Filters.
+- CSV exports where authorised.
+- PDF reports where appropriate.
+
+Apply plan limits and permissions on the backend.
+
+---
+
+# 22. AUDIT LOGGING AND PLATFORM MONITORING
+
+Record important events:
+- Login.
+- Failed login.
+- Password reset request.
+- Role changes.
+- Merchant suspension.
+- Merchant reactivation.
+- QR creation.
+- QR destination change.
+- Coupon redemption.
+- Loyalty reward redemption.
+- Subscription changes.
+- Payment verification.
+- Refund.
+- Admin action.
+- Data export.
+
+Audit logs should contain:
+- Actor ID.
+- Actor role.
+- Action.
+- Target record.
+- Merchant ID where relevant.
+- Timestamp.
+- Result.
+- Relevant non-sensitive metadata.
+
+Do not record passwords, secret keys, card data or authentication tokens.
+
+Create error monitoring and structured backend logging.
+
+Provide an admin system health overview.
+
+---
+
+# 23. APPLICATION ROUTES AND PAGE STRUCTURE
+
+Create a consistent route structure.
+
+Public:
+/
+ /features
+ /pricing
+ /how-it-works
+ /industries
+ /about
+ /contact
+ /faq
+ /login
+ /register
+ /forgot-password
+ /terms
+ /privacy
+ /refund-policy
+ /q/[slug]
+
+Merchant:
+ /merchant
+ /merchant/business
+ /merchant/shops
+ /merchant/qr-studio
+ /merchant/qr-codes
+ /merchant/campaigns
+ /merchant/customers
+ /merchant/leads
+ /merchant/reviews
+ /merchant/offers
+ /merchant/loyalty
+ /merchant/label-studio
+ /merchant/analytics
+ /merchant/subscription
+ /merchant/team
+ /merchant/notifications
+ /merchant/settings
+ /merchant/support
+
+Admin:
+ /admin
+ /admin/merchants
+ /admin/customers
+ /admin/users
+ /admin/shops
+ /admin/qr-codes
+ /admin/templates
+ /admin/campaigns
+ /admin/offers
+ /admin/loyalty
+ /admin/subscriptions
+ /admin/payments
+ /admin/transactions
+ /admin/analytics
+ /admin/support
+ /admin/notifications
+ /admin/content
+ /admin/settings
+ /admin/audit-logs
+
+Implement route protection and server-side permission checks.
+
+A merchant login must open the merchant portal.
+
+A customer login must open the appropriate customer experience.
+
+An administrator login must open the administration portal.
+
+Do not show irrelevant portal-switching options to users who do not have the corresponding permissions.
+
+---
+
+# 24. UI/UX QUALITY REQUIREMENTS
+
+Create a polished, modern SaaS application.
+
+Merchant dashboard:
+- Sidebar navigation.
+- Top navigation.
+- Responsive layout.
+- Dashboard cards.
+- Data charts.
+- Tables.
+- Search and filters.
+- Contextual actions.
+- Confirmation dialogs.
+- Toast notifications.
+- Loading states.
+- Empty states.
+- Error states.
+
+Customer pages:
+- Mobile-first.
+- Fast-loading.
+- Minimal friction.
+- Clear CTAs.
+- Accessible text.
+- Business branding.
+- Responsive QR landing pages.
+
+Admin:
+- Professional data management interface.
+- Separate visual identity from merchant portal while retaining UNNATI branding.
+- Clear permission boundaries.
+- Confirmation for destructive actions.
+- Audit history.
+
+Do not use generic placeholder text such as Lorem Ipsum.
+
+Use realistic sample content only for development previews. Clearly separate sample data from production records.
+
+Do not leave buttons without working actions.
+
+Do not use fake chart values as live production analytics.
+
+---
+
+# 25. PERFORMANCE AND RELIABILITY
+
+Requirements:
+- Lazy-load large components.
+- Optimise images.
+- Use pagination.
+- Avoid unnecessary Firestore listeners.
+- Use server-side validation.
+- Add retry handling for safe operations.
+- Add idempotency for critical workflows.
+- Avoid duplicate event processing.
+- Use appropriate caching for public, non-sensitive data.
+- Never cache private merchant data across users.
+- Make QR scan destination pages lightweight.
+- Ensure QR routes work on mobile browsers.
+- Add robust error handling.
+
+Use accessible semantic HTML and keyboard-friendly components.
+
+---
+
+# 26. TESTING AND VALIDATION
+
+Implement meaningful tests for the complete application.
+
+Authentication:
+- Register.
+- Login.
+- Logout.
+- Password reset.
+- Role access.
+- Session handling.
+
+Merchant:
+- Create business.
+- Create shop.
+- Add staff.
+- Create QR.
+- Edit QR destination.
+- Publish QR.
+- Pause QR.
+- View analytics.
+
+Customer:
+- Scan QR.
+- Open destination.
+- Submit lead.
+- Claim coupon.
+- Enrol in loyalty.
+- Redeem reward.
+
+Admin:
+- Manage merchants.
+- Change plan.
+- Suspend account.
+- Manage templates.
+- View transactions.
+- Review audit logs.
+
+Payments:
+- Create Cashfree sandbox order.
+- Open checkout.
+- Handle pending payment.
+- Handle failed payment.
+- Verify successful webhook.
+- Reject invalid signature.
+- Reject amount mismatch.
+- Reject duplicate webhook.
+- Prevent duplicate subscription activation.
+
+Security:
+- Merchant A cannot access Merchant B's data.
+- Staff cannot access unassigned shops.
+- Customers cannot read merchant-private data.
+- Public users cannot access admin routes.
+- Users cannot grant themselves roles.
+- Frontend cannot change verified payment status.
+- Cashfree secret never reaches the browser.
+
+Run build, lint and tests.
+
+Fix all critical errors.
+
+Do not claim that a test passed unless it was actually executed.
+
+---
+
+# 27. DEPLOYMENT AND ENVIRONMENT CONFIGURATION
+
+Create the application so it can run in:
+
+1. Local development.
+2. Vercel staging.
+3. Hostinger production.
+
+Use a standard Next.js Node.js deployment.
+
+Include:
+- package.json.
+- TypeScript configuration.
+- Next.js configuration.
+- Environment variable validation.
+- .env.example.
+- Firebase configuration.
+- Firebase Security Rules.
+- Firestore indexes.
+- Storage Rules.
+- Firebase Functions source.
+- Deployment documentation.
+- README.
+
+Do not put real secrets in the repository.
+
+Provide separate environment values for staging and production.
+
+The Firebase project ID is:
+
+unnati-qr-007
+
+Use environment variables for configuration rather than hardcoding project details throughout the application.
+
+The frontend must be deployable to Vercel and Hostinger without major code changes.
+
+Use standard build and start scripts.
+
+Avoid platform-specific features that cannot run on Hostinger.
+
+For production, ensure the Next.js application runs as a Node.js web application on Hostinger.
+
+Firebase Cloud Functions remain independently deployed to Firebase.
+
+Create deployment instructions for:
+- Vercel staging.
+- Hostinger production.
+- Firebase Functions.
+- Firestore Rules.
+- Firestore Indexes.
+- Firebase Storage Rules.
+
+Do not automatically switch production traffic or publish live payments without explicit production configuration.
+
+---
+
+# 28. CASHFREE ENVIRONMENT AND SECRET CONFIGURATION
+
+Create a documented setup guide for Cashfree.
+
+Use sandbox credentials first.
+
+Required backend secrets:
+- CASHFREE_APP_ID
+- CASHFREE_SECRET_KEY
+- CASHFREE_WEBHOOK_SECRET
+
+Environment selection:
+- SANDBOX.
+- PRODUCTION.
+
+Never commit actual credentials.
+
+Do not generate fake credentials.
+
+Do not expose secrets in browser bundles or public environment variables.
+
+Provide exact setup instructions showing where secrets must be configured in Firebase Secret Manager and how they are accessed by Firebase Functions.
+
+Document how to configure the Cashfree webhook URL.
+
+Make the webhook endpoint use the correct raw body and signature verification method.
+
+Only activate real paid subscriptions after verified successful payments.
+
+---
+
+# 29. FINAL APPLICATION DELIVERABLES
+
+The result must include:
+
+1. Complete public UNNATI website.
+2. Complete customer QR experience.
+3. Complete QR Studio.
+4. Original QR template library.
+5. Live QR preview and export engine.
+6. Label Studio.
+7. Offers and coupon engine.
+8. Loyalty engine.
+9. Merchant registration and onboarding.
+10. Merchant dashboard.
+11. Multi-shop management.
+12. Merchant staff and permissions.
+13. Customer and lead management.
+14. Analytics.
+15. Subscription management.
+16. Cashfree integration.
+17. Secure webhook handling.
+18. Complete Super Admin panel.
+19. Firestore database structure.
+20. Firestore Security Rules.
+21. Firebase Storage Rules.
+22. Firebase Functions.
+23. Environment configuration.
+24. Tests.
+25. README and deployment documentation.
+
+---
+
+# 30. IMPORTANT BUILD INSTRUCTIONS
+
+Follow these instructions strictly:
+
+- Build a complete integrated application.
+- Do not create a phased roadmap.
+- Do not ask me to approve each module before implementing it.
+- Do not stop after creating a dashboard design.
+- Do not replace working backend functionality with static mock data.
+- Do not use fake payment success.
+- Do not expose secret credentials.
+- Do not leave unfinished routes.
+- Do not create duplicate components unnecessarily.
+- Do not create unrelated application modules.
+- Do not use hardcoded administrator credentials.
+- Do not allow merchants to access one another's data.
+- Do not create public access to private business records.
+- Do not make every customer create an account just to scan a QR.
+- Do not misrepresent button clicks as verified business outcomes.
+- Do not use non-functional placeholders for important operations.
+
+Keep code modular, maintainable and strongly typed.
+
+Use reusable services, hooks, components and backend functions.
+
+Use a consistent naming convention.
+
+Provide clear loading, error, empty and success states.
+
+If a feature depends on an external account or credential that I have not supplied, build the complete integration, configuration interface and setup documentation. Do not invent credentials or claim that the integration is live.
+
+If a Firebase service needs enabling or billing configuration, explain the exact action required without deleting existing resources.
+
+Before modifying existing configuration, inspect it.
+
+Build the application to be extensible, secure and ready for real merchants and customers.
+
+## FINAL INSTRUCTION
+
+Create the complete UNNATI application as one integrated product with a consistent design system, working navigation, real database integration, secure backend, complete merchant and admin workflows, functional QR generation, customer experiences, subscription billing and Cashfree payment integration.
+
+The application should look and behave like a professionally developed Indian SaaS business growth platform—not a generic AI-generated dashboard.
+
+Deliver the complete source code and deployment configuration suitable for Google AI Studio development, VS Code / Antigravity maintenance, GitHub version control, Vercel staging and Hostinger production deployment.
