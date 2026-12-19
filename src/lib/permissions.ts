@@ -118,3 +118,11 @@ export function getRoleLabel(role: UserRole): string {
     default: return 'Visitor';
   }
 }
+
+export const ADMIN_EMAILS = ['admin@unnati.app', 'jeetendrakulkarni1@gmail.com'] as const;
+
+export function isAdminEmail(email: string | null | undefined): boolean {
+  if (!email) return false;
+  const normalized = email.trim().toLowerCase();
+  return (ADMIN_EMAILS as readonly string[]).includes(normalized);
+}

@@ -1,5 +1,5 @@
 import { initializeApp, getApps, type FirebaseApp } from 'firebase/app';
-import { getAuth, type Auth } from 'firebase/auth';
+import { getAuth, GoogleAuthProvider, signInWithPopup, type Auth, type UserCredential } from 'firebase/auth';
 import { getFirestore, doc, getDocFromServer, type Firestore } from 'firebase/firestore';
 import { getStorage, type FirebaseStorage } from 'firebase/storage';
 
@@ -31,6 +31,15 @@ if (isFirebaseConfigured) {
 }
 
 export { app, auth, db, storage, firebaseConfig };
+
+export async function signInWithGooglePopup(): Promise<UserCredential> {
+  if (!auth) {
+    throw new Error('FIREBASE_NOT_CONFIGURED');
+  }
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+  return signInWithPopup(auth, provider);
+}
 
 export enum OperationType {
   CREATE = 'create',

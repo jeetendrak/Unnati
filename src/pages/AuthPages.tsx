@@ -1,17 +1,43 @@
 import React, { useState } from 'react';
-import { ArrowRight, Check } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { Link, useRouter } from '../lib/router';
 import { useUnnati } from '../lib/store';
-import { isFirebaseConfigured } from '../lib/firebase';
+import { isFirebaseConfigured, signInWithGooglePopup } from '../lib/firebase';
+import { isAdminEmail } from '../lib/permissions';
 import { UnnatiLogo } from '../components/UnnatiLogo';
 import { BUSINESS_CATEGORIES } from '../data/seedData';
-import type { BusinessCategory, UserRole } from '../types/unnati';
+import type { BusinessCategory } from '../types/unnati';
+
+function GoogleColorLogo({ className = 'h-4 w-4' }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+      />
+    </svg>
+  );
+}
 
 export function LoginPage() {
   const { navigate } = useRouter();
   const { signInAsRole, notify } = useUnnati();
-  const [email, setEmail] = useState('aarav@chaiandclay.example');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const [googleNotice, setGoogleNotice] = useState<string | null>(null);
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -19,36 +45,75 @@ export function LoginPage() {
       notify('Enter a valid email address.', 'error');
       return;
     }
-    const isAdminEmail = email.toLowerCase().includes('admin@unnati');
-    const user = signInAsRole(isAdminEmail ? 'super_admin' : 'merchant_owner', email);
+    const adminMatch = isAdminEmail(email);
+    const user = signInAsRole(adminMatch ? 'super_admin' : 'merchant_owner', email.trim());
     navigate(user.role === 'super_admin' ? '/admin' : '/merchant');
   };
 
-  const quickRole = (role: UserRole, path: string) => {
-    signInAsRole(role);
-    navigate(path);
+  const handleGoogleSignIn = async () => {
+    setGoogleNotice(null);
+    if (!isFirebaseConfigured) {
+      setGoogleNotice(
+        'Google sign-in is not yet connected on this server. Add your Firebase web configuration to enable live Google authentication, or sign in with your email below.'
+      );
+      return;
+    }
+    setGoogleLoading(true);
+    try {
+      const cred = await signInWithGooglePopup();
+      const userEmail = cred.user.email || '';
+      const adminMatch = isAdminEmail(userEmail);
+      const signedIn = signInAsRole(adminMatch ? 'super_admin' : 'merchant_owner', userEmail);
+      navigate(signedIn.role === 'super_admin' ? '/admin' : '/merchant');
+    } catch {
+      setGoogleNotice('Google sign-in was cancelled or could not be completed. Please try again.');
+    } finally {
+      setGoogleLoading(false);
+    }
   };
 
   return (
-    <div className="mx-auto max-w-[960px] px-5 md:px-8 py-16 grid grid-cols-1 md:grid-cols-12 gap-10">
-      <div className="md:col-span-6 rounded-xl border border-[#153B35]/12 bg-white p-7 md:p-8">
-        <div className="mb-4">
+    <div className="mx-auto max-w-[440px] px-5 py-16">
+      <div className="rounded-xl border border-[#153B35]/12 bg-white p-7 md:p-8 shadow-xs">
+        <div className="mb-5 flex justify-center">
           <UnnatiLogo variant="full" tone="dark" />
         </div>
-        <h1 className="font-display text-2xl font-bold text-[#153B35]">Sign in to UNNATI</h1>
-        <p className="mt-1.5 text-xs text-[#75817B]">
-          {isFirebaseConfigured
-            ? 'Connected to live Firebase Authentication.'
-            : 'Preview mode active — configure VITE_FIREBASE_* env vars to enable live Firebase Auth.'}
+        <h1 className="font-display text-2xl font-bold text-[#153B35] text-center">Sign in to UNNATI</h1>
+        <p className="mt-1.5 text-xs text-[#75817B] text-center">
+          Access your QR campaigns, analytics, offers, and customer loyalty hub.
         </p>
 
-        <form onSubmit={handleLogin} className="mt-6 space-y-4">
+        {/* Official 4-color Google Sign-In */}
+        <button
+          type="button"
+          onClick={handleGoogleSignIn}
+          disabled={googleLoading}
+          className="mt-6 w-full inline-flex items-center justify-center gap-3 rounded-lg border border-[#153B35]/20 bg-white px-4 py-2.5 text-sm font-semibold text-[#252B29] hover:bg-[#F4F2EA] hover:border-[#153B35]/35 transition-colors disabled:opacity-60 cursor-pointer"
+        >
+          <GoogleColorLogo className="h-[18px] w-[18px] shrink-0" />
+          <span>{googleLoading ? 'Connecting to Google...' : 'Continue with Google'}</span>
+        </button>
+
+        {googleNotice && (
+          <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900 leading-relaxed">
+            {googleNotice}
+          </p>
+        )}
+
+        <div className="my-5 flex items-center gap-3">
+          <span className="h-px flex-1 bg-[#153B35]/10" />
+          <span className="text-[11px] font-medium text-[#75817B]">or sign in with email</span>
+          <span className="h-px flex-1 bg-[#153B35]/10" />
+        </div>
+
+        <form onSubmit={handleLogin} className="space-y-4">
           <div>
             <label className="block text-xs font-medium text-[#252B29] mb-1">Email</label>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@business.com"
               className="w-full rounded-lg border border-[#153B35]/20 px-3 py-2.5 text-sm"
               required
             />
@@ -62,7 +127,7 @@ export function LoginPage() {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter password (preview accepts any)"
+              placeholder="Enter your password"
               className="w-full rounded-lg border border-[#153B35]/20 px-3 py-2.5 text-sm"
             />
           </div>
@@ -76,38 +141,6 @@ export function LoginPage() {
           <Link to="/register" className="font-semibold text-[#153B35] hover:underline">Register your business</Link>
         </p>
       </div>
-
-      <div className="md:col-span-6 space-y-4 flex flex-col justify-center">
-        <div>
-          <p className="text-xs font-medium text-[#1D7662]">Preview Workspace Portals</p>
-          <h2 className="font-display text-xl font-bold text-[#153B35] mt-1">Explore role-based access directly</h2>
-          <p className="text-sm text-[#75817B] mt-1.5 leading-relaxed">
-            Test how permissions adapt across Merchant Owner, Manager, Counter Staff, and Super Admin without hardcoded production credentials.
-          </p>
-        </div>
-
-        <div className="space-y-2.5">
-          {[
-            { role: 'merchant_owner' as UserRole, label: 'Merchant Owner', desc: 'Full business, QR Studio, billing & team access', path: '/merchant' },
-            { role: 'merchant_manager' as UserRole, label: 'Merchant Manager', desc: 'Manage assigned shops, QRs, offers & leads', path: '/merchant' },
-            { role: 'merchant_staff' as UserRole, label: 'Counter Staff', desc: 'Stamp loyalty cards & redeem customer coupons', path: '/merchant/loyalty' },
-            { role: 'super_admin' as UserRole, label: 'Super Admin Portal', desc: 'Manage merchants, templates, plans & Cashfree ledger', path: '/admin' },
-          ].map((item) => (
-            <button
-              key={item.role}
-              type="button"
-              onClick={() => quickRole(item.role, item.path)}
-              className="w-full text-left rounded-xl border border-[#153B35]/12 bg-white px-4 py-3.5 hover:border-[#1D7662] transition-colors flex items-center justify-between gap-3 cursor-pointer"
-            >
-              <div>
-                <p className="font-display text-sm font-bold text-[#153B35]">{item.label}</p>
-                <p className="text-xs text-[#75817B]">{item.desc}</p>
-              </div>
-              <ArrowRight className="h-4 w-4 text-[#1D7662] shrink-0" />
-            </button>
-          ))}
-        </div>
-      </div>
     </div>
   );
 }
@@ -116,6 +149,7 @@ export function RegisterOnboardingPage() {
   const { navigate } = useRouter();
   const { plans, registerMerchant, notify } = useUnnati();
   const [step, setStep] = useState(1);
+  const [googleNotice, setGoogleNotice] = useState<string | null>(null);
   const [form, setForm] = useState({
     ownerName: '',
     email: '',
@@ -156,6 +190,47 @@ export function RegisterOnboardingPage() {
       <div className="rounded-xl border border-[#153B35]/12 bg-white p-7 md:p-8 space-y-5">
         {step === 1 && (
           <>
+            <button
+              type="button"
+              onClick={async () => {
+                setGoogleNotice(null);
+                if (!isFirebaseConfigured) {
+                  setGoogleNotice(
+                    'Google sign-in is not yet connected on this server. Add your Firebase web configuration to enable live Google authentication, or enter your details below.'
+                  );
+                  return;
+                }
+                try {
+                  const cred = await signInWithGooglePopup();
+                  setForm((prev) => ({
+                    ...prev,
+                    ownerName: cred.user.displayName || prev.ownerName,
+                    email: cred.user.email || prev.email,
+                  }));
+                  notify('Google account connected — complete your business details next.');
+                  setStep(2);
+                } catch {
+                  setGoogleNotice('Google sign-in was cancelled or could not be completed. Please try again.');
+                }
+              }}
+              className="w-full inline-flex items-center justify-center gap-3 rounded-lg border border-[#153B35]/20 bg-white px-4 py-2.5 text-sm font-semibold text-[#252B29] hover:bg-[#F4F2EA] transition-colors cursor-pointer"
+            >
+              <GoogleColorLogo className="h-[18px] w-[18px] shrink-0" />
+              <span>Continue with Google</span>
+            </button>
+
+            {googleNotice && (
+              <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900 leading-relaxed">
+                {googleNotice}
+              </p>
+            )}
+
+            <div className="flex items-center gap-3">
+              <span className="h-px flex-1 bg-[#153B35]/10" />
+              <span className="text-[11px] font-medium text-[#75817B]">or register with email</span>
+              <span className="h-px flex-1 bg-[#153B35]/10" />
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-medium mb-1">Owner full name</label>
@@ -170,7 +245,8 @@ export function RegisterOnboardingPage() {
               <label className="block text-xs font-medium mb-1">Business email</label>
               <input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="owner@mybusiness.in" className="w-full rounded-lg border border-[#153B35]/20 px-3 py-2.5 text-sm" />
             </div>
-            <div className="flex justify-end">
+            <div className="flex items-center justify-between">
+              <Link to="/login" className="text-xs font-medium text-[#75817B] hover:text-[#153B35]">Already have an account? Sign in</Link>
               <button
                 type="button"
                 onClick={() => {

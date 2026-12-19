@@ -473,6 +473,14 @@ export const INITIAL_USERS: AppUser[] = [
     createdAt: '2025-12-01T08:00:00Z',
   },
   {
+    uid: 'usr_admin_jeet',
+    displayName: 'Jeetendra Kulkarni',
+    email: 'jeetendrakulkarni1@gmail.com',
+    role: 'super_admin',
+    status: 'active',
+    createdAt: '2025-12-01T08:00:00Z',
+  },
+  {
     uid: 'usr_customer_1',
     displayName: 'Priya Sharma',
     email: 'priya.sharma@example.com',

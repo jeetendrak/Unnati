@@ -27,6 +27,7 @@ import {
   normalizeWhatsAppNumber,
   sanitizeSafeUrl,
 } from './qrUtils';
+import { isAdminEmail } from './permissions';
 import type {
   AppNotification,
   AppUser,
@@ -118,6 +119,15 @@ function loadInitialData(): UnnatiStoreData {
     if (!raw) return DEFAULT_DATA;
     const parsed = JSON.parse(raw) as Partial<UnnatiStoreData>;
     const merged: UnnatiStoreData = { ...DEFAULT_DATA, ...parsed };
+    // Ensure all configured admin accounts exist and retain super_admin role
+    const existingEmails = new Set(merged.users.map((u) => u.email.trim().toLowerCase()));
+    const missingAdmins = INITIAL_USERS.filter(
+      (u) => u.role === 'super_admin' && !existingEmails.has(u.email.trim().toLowerCase())
+    );
+    merged.users = [
+      ...merged.users.map((u) => (isAdminEmail(u.email) ? { ...u, role: 'super_admin' as UserRole } : u)),
+      ...missingAdmins,
+    ];
     // Self-heal any previously saved duplicate Instagram/URL prefixes
     merged.qrCodes = merged.qrCodes.map((q) => ({
       ...q,
@@ -274,14 +284,18 @@ export function UnnatiProvider({ children }: { children: React.ReactNode }) {
 
   const signInAsRole = useCallback(
     (role: UserRole, email?: string) => {
-      let user = data.users.find((u) => (email ? u.email.toLowerCase() === email.toLowerCase() : u.role === role));
+      const effectiveRole: UserRole = isAdminEmail(email) ? 'super_admin' : role;
+      let user = data.users.find((u) => (email ? u.email.toLowerCase() === email.toLowerCase() : u.role === effectiveRole));
+      if (user && isAdminEmail(user.email) && user.role !== 'super_admin') {
+        user = { ...user, role: 'super_admin' };
+      }
       if (!user) {
         user = {
-          uid: `usr_${role}_${Date.now()}`,
-          displayName: email ? email.split('@')[0] : role === 'super_admin' ? 'Platform Admin' : 'Merchant Owner',
-          email: email || `${role}@unnati.app`,
-          role,
-          merchantId: role.startsWith('merchant_') ? data.merchants[0]?.id : undefined,
+          uid: `usr_${effectiveRole}_${Date.now()}`,
+          displayName: email ? email.split('@')[0] : effectiveRole === 'super_admin' ? 'Platform Admin' : 'Merchant Owner',
+          email: email || `${effectiveRole}@unnati.app`,
+          role: effectiveRole,
+          merchantId: effectiveRole.startsWith('merchant_') ? data.merchants[0]?.id : undefined,
           status: 'active',
           createdAt: new Date().toISOString(),
         };

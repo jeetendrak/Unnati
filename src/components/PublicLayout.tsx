@@ -52,7 +52,15 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
             })}
           </nav>
 
-          <div className="hidden md:flex items-center shrink-0">
+          <div className="hidden md:flex items-center gap-4 shrink-0">
+            {!currentUser && (
+              <Link
+                to="/login"
+                className="whitespace-nowrap shrink-0 text-sm font-semibold text-[#153B35] hover:text-[#1D7662] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1D7662] rounded"
+              >
+                Sign In
+              </Link>
+            )}
             <Link
               to={primaryCta.to}
               className="whitespace-nowrap shrink-0 rounded-lg bg-[#153B35] px-5 py-2.5 text-sm font-semibold text-[#F4F2EA] transition-colors hover:bg-[#1D7662] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D7662]"
